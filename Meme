@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme Audio Hub Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-color: #bb86fc;
+            --secondary-color: #03dac6;
+            --text-color: #ffffff;
+            --text-muted: #a0a0a0;
+            --danger-color: #ff5252;
+            --download-color: #4caf50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 90px;
+        }
+
+        /* Top App Bar */
+        .app-bar {
+            background-color: var(--surface-color);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Search Section */
+        .search-container {
+            padding: 15px;
+        }
+        .search-box {
+            background-color: var(--surface-color);
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 30px;
+            border: 1px solid #333;
+        }
+        .search-box input {
+            background: none;
+            border: none;
+            color: white;
+            margin-left: 10px;
+            width: 100%;
+            outline: none;
+            font-size: 16px;
+        }
+
+        /* Categories Section */
+        .section-title {
+            padding: 10px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--secondary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 15px 20px;
+        }
+        .category-card {
+            background-color: var(--surface-color);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 1px solid #292929;
+        }
+        .category-card:active {
+            transform: scale(0.95);
+        }
+        .category-card i {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        .category-card p {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Audio List Style */
+        .audio-list {
+            padding: 10px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .audio-item {
+            background-color: var(--surface-color);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #252525;
+        }
+        .audio-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            flex: 1;
+        }
+        .play-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: #2a2a2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary-color);
+            font-size: 16px;
+        }
+        .audio-item.playing .play-btn {
+            background-color: var(--secondary-color);
+            color: #000;
+        }
+        .audio-name {
+            font-weight: 500;
+            font-size: 15px;
+            max-width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .audio-cat-tag {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            text-transform: uppercase;
+        }
+        .action-box {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            padding: 8px;
+            cursor: pointer;
+        }
+        .share-icon { color: var(--secondary-color); }
+        .download-icon { color: var(--download-color); }
+        .delete-icon { color: var(--danger-color); }
+
+        /* Floating Action Button (FAB) */
+        .fab {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 60px;
+            height: 60px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            cursor: pointer;
+            z-index: 200;
+            border: none;
+            color: black;
+            font-size: 24px;
+        }
+
+        /* Bottom Sheets */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+            display: none;
+            align-items: flex-end;
+        }
+        .bottom-sheet {
+            background-color: var(--surface-color);
+            width: 100%;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            padding: 25px 20px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.25s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 22px;
+        }
+
+        .modal-option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .modal-option {
+            padding: 15px;
+            background-color: #252525;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+        .modal-option i {
+            font-size: 20px;
+            color: var(--primary-color);
+        }
+
+        /* Preview Items */
+        .preview-item {
+            background: #252525;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .preview-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .preview-item input {
+            background-color: #121212;
+            border: 1px solid #444;
+            color: white;
+            padding: 10px 12px;
+            border-radius: 8px;
+            flex: 1;
+            outline: none;
+            font-size: 15px;
+        }
+        .final-add-btn {
+            background-color: var(--secondary-color);
+            color: black;
+            border: none;
+            padding: 15px;
+            border-radius: 30px;
+            font-weight: bold;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-bar">
+        <div class="app-title"><i class="fa-solid fa-face-laugh-squint"></i> Meme Audio Hub</div>
+    </div>
+
+    <div class="search-container">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass" style="color: var(--text-muted);"></i>
+            <input type="text" id="searchInput" placeholder="Meme audio search karein..." oninput="searchMemes()">
+        </div>
+    </div>
+
+    <div class="section-title">
+        <span id="sectionHeading">Categories</span>
+        <button class="back-btn" id="backBtn" onclick="showAllCategories()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+    </div>
+
+    <div class="category-grid" id="categoryGrid">
+        <div class="category-card" onclick="filterCategory('popular')">
+            <i class="fa-solid fa-fire"></i>
+            <p>Most Popular</p>
+        </div>
+        <div class="category-card" onclick="filterCategory('bollywood')">
+            <i class="fa-solid fa-clapperboard"></i>
+            <p>Bollywood</p>
+        </div>
+        <div class="category-card" onclick="filterCategory('youtuber')">
+            <i class="fa-solid fa-video"></i>
+            <p>YouTuber</p>
+        </div>
+        <div class="category-card" onclick="filterCategory('political')">
+            <i class="fa-solid fa-landmark"></i>
+            <p>Political</p>
+        </div>
+    </div>
+
+    <div class="audio-list" id="audioListContainer"></div>
+
+    <button class="fab" onclick="openCategorySelectModal()">
+        <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <input type="file" id="audioFileInput" accept="audio/*" multiple style="display: none;" onchange="handleFileSelection(event)">
+
+    <div class="modal-overlay" id="categoryModal">
+        <div class="bottom-sheet">
+            <div class="modal-title">
+                <span>Category chunye:</span>
+                <button class="close-modal" onclick="closeModal('categoryModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-option-list">
+                <div class="modal-option" onclick="triggerFileInput('popular')"><i class="fa-solid fa-fire"></i> <span>Most Popular</span></div>
+                <div class="modal-option" onclick="triggerFileInput('bollywood')"><i class="fa-solid fa-clapperboard"></i> <span>Bollywood</span></div>
+                <div class="modal-option" onclick="triggerFileInput('youtuber')"><i class="fa-solid fa-video"></i> <span>YouTuber</span></div>
+                <div class="modal-option" onclick="triggerFileInput('political')"><i class="fa-solid fa-landmark"></i> <span>Political</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="previewModal">
+        <div class="bottom-sheet">
+            <div class="modal-title">
+                <span>Rename aur Verify karein</span>
+                <button class="close-modal" onclick="closeModal('previewModal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="previewFilesContainer"></div>
+            <button class="final-add-btn" onclick="saveSelectedAudiosFinal()">Final Confirm & Add <i class="fa-solid fa-check"></i></button>
+        </div>
+    </div>
+
+    <audio id="appAudioPlayer"></audio>
+
+    <script>
+        let memeDatabase = [];
+        let selectedCategoryForUpload = '';
+        let temporaryFilesArray = []; 
+        let currentPlayingId = null;
+        
+        const audioPlayer = document.getElementById('appAudioPlayer');
+
+        window.onload = function() {
+            if(localStorage.getItem('memeDatabaseProV2')) {
+                memeDatabase = JSON.parse(localStorage.getItem('memeDatabaseProV2'));
+            } else {
+                memeDatabase = [];
+            }
+            renderAudioList();
+
+            audioPlayer.onended = function() {
+                resetPlaybackUI();
+            };
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('memeDatabaseProV2', JSON.stringify(memeDatabase));
+        }
+
+        function renderAudioList(filter = 'all', keyword = '') {
+            const container = document.getElementById('audioListContainer');
+            container.innerHTML = '';
+
+            let filteredList = memeDatabase;
+            if(filter !== 'all') filteredList = filteredList.filter(item => item.category === filter);
+            if(keyword !== '') filteredList = filteredList.filter(item => item.name.toLowerCase().includes(keyword.toLowerCase()));
+
+            if(filteredList.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:gray; padding:30px; font-size:14px;">Is list me koi audio nahi hai. '+' par click karke add karein!</p>`;
+                return;
+            }
+
+            filteredList.forEach((meme) => {
+                const audioCard = document.createElement('div');
+                audioCard.className = `audio-item ${currentPlayingId === meme.id ? 'playing' : ''}`;
+                audioCard.id = `item-${meme.id}`;
+                
+                let playIcon = currentPlayingId === meme.id ? 'fa-pause' : 'fa-play';
+
+                audioCard.innerHTML = `
+                    <div class="audio-info" onclick="togglePlayAudio('${meme.id}')">
+                        <div class="play-btn" id="btn-${meme.id}">
+                            <i class="fa-solid ${playIcon}"></i>
+                        </div>
+                        <div>
+                            <div class="audio-name">${meme.name}</div>
+                            <div class="audio-cat-tag">${meme.category}</div>
+                        </div>
+                    </div>
+                    <div class="action-box">
+                        <button class="action-btn share-icon" onclick="shareAsActualAudioFile('${meme.id}')" title="WhatsApp Share">
+                            <i class="fa-solid fa-share-nodes"></i>
+                        </button>
+                        <button class="action-btn download-icon" onclick="downloadAudioToManager('${meme.id}')" title="Download File">
+                            <i class="fa-solid fa-download"></i>
+                        </button>
+                        <button class="action-btn delete-icon" onclick="deleteAudioFromApp('${meme.id}')" title="Delete">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(audioCard);
+            });
+        }
+
+        function searchMemes() {
+            let val = document.getElementById('searchInput').value;
+            renderAudioList('all', val);
+        }
+
+        function filterCategory(categoryName) {
+            document.getElementById('categoryGrid').style.display = 'none';
+            document.getElementById('backBtn').style.display = 'block';
+            document.getElementById('sectionHeading').innerText = categoryName.toUpperCase() + " Memes";
+            renderAudioList(categoryName);
+        }
+
+        function showAllCategories() {
+            document.getElementById('categoryGrid').style.display = 'grid';
+            document.getElementById('backBtn').style.display = 'none';
+            document.getElementById('sectionHeading').innerText = "Categories";
+            renderAudioList('all');
+        }
+
+        function openCategorySelectModal() {
+            document.getElementById('categoryModal').style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function triggerFileInput(category) {
+            selectedCategoryForUpload = category;
+            closeModal('categoryModal');
+            document.getElementById('audioFileInput').click();
+        }
+
+        function handleFileSelection(event) {
+            const files = event.target.files;
+            if(files.length === 0) return;
+
+            temporaryFilesArray = [];
+            const previewContainer = document.getElementById('previewFilesContainer');
+            previewContainer.innerHTML = '';
+
+            let filesLoaded = 0;
+
+            for(let i=0; i<files.length; i++) {
+                let file = files[i];
+                let cleanName = file.name.split('.').slice(0, -1).join('.');
+
+                let reader = new FileReader();
+                reader.onload = function(e) {
+                    let fileId = Date.now() + '_' + i;
+                    temporaryFilesArray.push({
+                        tempId: fileId,
+                        name: cleanName,
+                        category: selectedCategoryForUpload,
+                        audioData: e.target.result 
+                    });
+
+                    let previewItemHtml = `
+                        <div class="preview-item" id="prev-${fileId}">
+                            <div class="preview-row">
+                                <input type="text" value="${cleanName}" oninput="updateTempName('${fileId}', this.value)">
+                                <button class="action-btn delete-icon" onclick="deleteTempFile('${fileId}')"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                    previewContainer.innerHTML += previewItemHtml;
+                    
+                    filesLoaded++;
+                    if(filesLoaded === files.length) {
+                        document.getElementById('previewModal').style.display = 'flex';
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateTempName(id, value) {
+            let target = temporaryFilesArray.find(item => item.tempId === id);
+            if(target) target.name = value;
+        }
+
+        function deleteTempFile(id) {
+            temporaryFilesArray = temporaryFilesArray.filter(item => item.tempId !== id);
+            document.getElementById(`prev-${id}`).remove();
+            if(temporaryFilesArray.length === 0) closeModal('previewModal');
+        }
+
+        function saveSelectedAudiosFinal() {
+            temporaryFilesArray.forEach(item => {
+                memeDatabase.push({
+                    id: 'audio_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                    name: item.name ? item.name : 'Untitled Meme',
+                    category: item.category,
+                    audioSource: item.audioData 
+                });
+            });
+
+            saveToLocalStorage();
+            closeModal('previewModal');
+            showAllCategories();
+            alert('Audio file save ho gayi!');
+        }
+
+        function togglePlayAudio(id) {
+            let targetMeme = memeDatabase.find(item => item.id === id);
+            if(!targetMeme) return;
+
+            if(currentPlayingId === id) {
+                audioPlayer.pause();
+                resetPlaybackUI();
+            } else {
+                if(currentPlayingId) resetPlaybackUI();
+
+                audioPlayer.src = targetMeme.audioSource;
+                audioPlayer.play();
+
+                currentPlayingId = id;
+                document.getElementById(`item-${id}`).classList.add('playing');
+                document.getElementById(`btn-${id}`).innerHTML = `<i class="fa-solid fa-pause"></i>`;
+            }
+        }
+
+        function resetPlaybackUI() {
+            if(currentPlayingId) {
+                let oldItem = document.getElementById(`item-${currentPlayingId}`);
+                let oldBtn = document.getElementById(`btn-${currentPlayingId}`);
+                if(oldItem) oldItem.classList.remove('playing');
+                if(oldBtn) oldBtn.innerHTML = `<i class="fa-solid fa-play"></i>`;
+            }
+            currentPlayingId = null;
+        }
+
+        function deleteAudioFromApp(id) {
+            if(confirm("Kya aap is meme audio ko hamesha ke liye delete karna chahte hain?")) {
+                if(currentPlayingId === id) {
+                    audioPlayer.pause();
+                    currentPlayingId = null;
+                }
+                memeDatabase = memeDatabase.filter(item => item.id !== id);
+                saveToLocalStorage();
+                renderAudioList(document.getElementById('backBtn').style.display === 'block' ? document.getElementById('sectionHeading').innerText.split(' ')[0].toLowerCase() : 'all');
+            }
+        }
+
+        // Helper function to process Base64 to Blob
+        function getAudioBlobData(targetMeme) {
+            const base64Data = targetMeme.audioSource.split(',')[1];
+            const contentType = targetMeme.audioSource.split(',')[0].split(':')[1].split(';')[0];
+            
+            const byteCharacters = atob(base64Data);
+            const byteArrays = [];
+            for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+                const slice = byteCharacters.slice(offset, offset + 512);
+                const byteNumbers = new Array(slice.length);
+                for (let i = 0; i < slice.length; i++) {
+                    byteNumbers[i] = slice.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                byteArrays.push(byteArray);
+            }
+            const blob = new Blob(byteArrays, {type: contentType});
+            const ext = contentType.split('/')[1] || 'mp3';
+            return { blob, ext };
+        }
+
+        // FEATURE 1: AUTO DOWNLOAD + OPEN WHATSAPP LINK 
+        function shareAsActualAudioFile(id) {
+            let targetMeme = memeDatabase.find(item => item.id === id);
+            if(!targetMeme) return;
+
+            try {
+                const { blob, ext } = getAudioBlobData(targetMeme);
+
+                // Auto Download Trigger for user accessibility
+                const downloadLink = document.createElement('a');
+                downloadLink.href = URL.createObjectURL(blob);
+                downloadLink.download = `${targetMeme.name}.${ext}`;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+
+                // Open WhatsApp immediately
+                setTimeout(() => {
+                    window.open('whatsapp://send', '_blank');
+                }, 400);
+
+            } catch (e) {
+                console.error(e);
+                window.open(`https://api.whatsapp.com/send?text=🎵 Meme Audio: ${encodeURIComponent(targetMeme.name)}`, '_blank');
+            }
+        }
+
+        // FEATURE 2: DEDICATED RE-DOWNLOAD TO FILE MANAGER
+        function downloadAudioToManager(id) {
+            let targetMeme = memeDatabase.find(item => item.id === id);
+            if(!targetMeme) return;
+
+            try {
+                const { blob, ext } = getAudioBlobData(targetMeme);
+
+                const downloadLink = document.createElement('a');
+                downloadLink.href = URL.createObjectURL(blob);
+                downloadLink.download = `${targetMeme.name}.${ext}`;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                
+                alert('File manager me audio save ho gaya!');
+            } catch (e) {
+                console.error(e);
+                alert('Download karne me koi error aaya!');
+            }
+        }
+    </script>
+</body>
+</html>
